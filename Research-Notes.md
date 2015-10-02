@@ -260,3 +260,152 @@ The type `ScreenData` is the standard screen data in DS:
 ## Loading Target
 
 Somewhere in WRAM, then the screen data will be loaded to VRAM 0x06000000
+
+# Map Subfiles
+
+	struct SubfileType_Map{
+
+		/* Header Part*/
+		u16 CompressedDataLength;
+		u16 Width; //in blocks
+		u16 Height; //in blocks
+		u16 FrontgroundTopClip; //in pixels
+		u16 FrontgroundBottomClip;
+		u16 FrontgroundLeftClip;
+		u16 FrontgroundRightClip;
+		s16 BackgroundHorizontalOffset; //in pixels
+		s16 BackgroundVerticalOffset;
+		s16 BackgroundHorizontalSpeed; /**TODO: in what unit **/
+		s16 BackgroundVerticalSpeed;
+		u8 =struct{
+			u2 WindScale; //zero means no wind
+			u2 WindDirection; //{0,1,2,3}={up,right,down,left}
+			u3 unused;
+			b1 Unknown;
+		}Global Effect
+		u8 BGM; /**TODO: list **/
+		u8 ItemCount;
+		u8 ItemPalette[5]; /**TODO: how it works in detail **/
+
+		/* Data Part */
+		LZ77{
+			/* Note: the following data is always compressed,
+			 * even if it increase its size after compression!
+			 */
+			struct CellData{
+				u15 BlockID;
+				b1 HasScript;
+			}Cells[Height][Width];
+
+			struct ItemData{
+				u8 Species; //i.e. what it is, a Waddle Dee or a 1UP?
+
+				u6 Behavior?;
+				b1 ?;
+				b1 RebornAfterDeath?; //Often seen set for foods, but not for M fruits or 1UP
+
+				u8 Parameter; //e.g. treasure ID for treasure boxes
+
+				u7 Category; //i.e. is it an enemy, or food?
+				b1 HasScript?; //works well for all maps except map#431, item#0
+
+				s16? CoordinateX;/**TODO: is these signed? */
+				s16? CoordinateY;
+			}Items[ItemCount];
+
+			struct ScriptData_***{
+				u8 Code; //range in 1~6. If zero is read, its EOF
+				u15 HostID;
+				b1 HostIsAItem;
+				/* HostIsAItem=true : HostID is the ID of the host item
+				 * HostIsAItem=false: HostID is the ID of the host cell(=x+y*Width)
+				 */
+				params... //Structure determined by Code. More details see below
+			}Scripts[...];
+
+			u8 EOF=0;
+		}
+	}
+
+## Items
+
+////mess stuff
+Each species belongs to one category.
+That is, items with the same species must be with the same category.
+
+
+## Category Table
+
+    01 : Player, only for Species#0
+    02 : Small enemy
+    03 : Middle boss
+    04 : Boss
+    05 : Supporting item?
+    06 : Transport?
+    10 : Meta Knights?
+    11 : Goal games,...
+    12 : Bottoms,... 
+
+
+
+## Scripts
+
+There are 6 kinds of scripts existing. Their structure in detail:
+
+	struct ScriptData_BlockChange{
+		u8 Code=1;
+		u15 HostId;
+		b1 HostIsAItem;
+
+		/* Params */
+		u8 ListSize;
+		u16 BlockIDList[ListSize];
+	}
+	struct ScriptData_CellBinding?{
+		u8 Code=2;
+		u15 HostId;
+		b1 HostIsAItem;
+
+		/* Params */
+		u16 CellX; //in blocks
+		u16 CellY; //in blocks
+	}
+	struct ScriptData_Transport{
+		u8 Code=3;
+		u15 HostId;
+		b1 HostIsAItem;
+
+		/* Params */
+		u16 DestinationRoomID; 
+		u16 DestinationX; //in blocks
+		u16 DestinationY; //in blocks
+	}
+	struct ScriptData_ItemBinding{
+		u8 Code=4;
+		u15 HostId;
+		b1 HostIsAItem;
+
+		/* Params */
+		u8 BoundItemID;
+	}
+	struct ScriptData_Timer?{
+		u8 Code=5;
+		u15 HostId;
+		b1 HostIsAItem;
+
+		/* Params */
+		s16 TimeDelay?;
+	#if TimeDelay>=0
+		u8 Zero;
+		u8 Unknown;
+	#endif
+	}
+	struct ScriptData_MetaKnightsGenerator{
+		u8 Code=6;
+		u15 HostId;
+		b1 HostIsAItem;
+
+		/* Params */
+		u8 ListSize;
+		u16 MetaKnightsIDList[ListSize];
+	}
