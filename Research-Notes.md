@@ -409,3 +409,20 @@ There are 6 kinds of scripts existing. Their structure in detail:
 		u8 ListSize;
 		u16 MetaKnightsIDList[ListSize];
 	}
+
+# Screen Data Subfiles
+
+	struct{
+
+		/* Header Part */
+		u16 CompressedDataLength;
+		u16 Width; //in tiles
+		u16 Height; //in tiles;
+    
+		/* Data Part */
+		LZ77{
+			struct ScreenData Scrs[Height][Width];
+		}
+
+		/**TODO: EOF here? */
+	}
