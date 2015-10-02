@@ -91,7 +91,7 @@ Their are 5 different types for subfiles:
 		}AnimationThreads[AnimationThreadCount]
 	}
 
-The color type Color15 used in the structure is the standard color type in DS:
+The color type `Color15` used in the structure is the standard color type in DS:
 
 	struct Color15{
 		u5 r;
@@ -161,7 +161,7 @@ and describes the animation applied on tiles.
     
 	}
 
-The type TileData is the standard 8x8-8bpp-tile type in DS:
+The type `TileData` is the standard 8x8-8bpp-tile type in DS:
 
 	struct TileData{
 		u8[8][8] ColorIndexForEachPixel;
@@ -182,3 +182,81 @@ In some scene, the game need to present animating images (waving water, spark, t
 The animation timer seems in the rate of 60Hz, the same as DS screen frame rate. But sometimes the game can change the timer rate: an example is that in VS.DEDEDE of Spring Breeze, the audience speed up their animation when Dedede get hurted.
 
 Palette animation and tile set animation share the same command set. A command begins with a one-byte code with 0~2 bytes parameters followed. There are 8 kind of commands (determined by their code):
+
+	 Code       Param Length(bytes)  Parameters               Descriptions 
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 0        | 0                  | -                      | Jump to the begining of the sequence
+	|          |                    |                        | to perform the main loop.
+	|          |                    |                        | This is always the end of the sequence.
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 1        | 1                  | u8 Duration            | Wait for a certain duration before executing
+	|          |                    |                        | the next command.
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 2        | 1                  | u8 LoopTimes           | Mark as the begining of a sub loop.
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 3        | 0                  | -                      | The end of a sub loop. 
+	|          |                    |                        | Counting up the loop time and check if it 
+	|          |                    |                        | reach the requirment of the last code 2
+	|          |                    |                        | command. If so, reset the loop counter and
+	|          |                    |                        | execute the next command; otherwise jump 
+	|          |                    |                        | to the last code 2 command.
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 4        | 1                  | u8 FrameID             | Copy the specified frame to its destination.
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 5        | 2                  | u8 FrameID             | (Only seen in palettes)
+	|          |                    | u8 MixingDuration      | Mix the specified frame with its destination.
+	|          |                    |                        | Linear interpolation is performed during
+	|          |                    |                        | the mixing (?).
+	|          |                    |                        | This command will not perform a waiting.
+	|          |                    |                        | The moment the command executed, the mixing 
+	|          |                    |                        | begins and next command (usually a code 1 
+	|          |                    |                        | command) is executed immediately.
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 6        | 2                  | u8 FrameID             | (Only seen in palettes)
+	|          |                    | u8 TimePeriod          | Begin left shifting (i.e. ABCDE->BCDEA) periodictly
+	|          |                    |                        | on the destination data specified by the frame.
+	|          |                    |                        | This command will not perform a waiting.
+	|          |                    |                        | The moment the command executed, the shifting
+	|          |                    |                        | begins and next command (usually a code 1 
+	|          |                    |                        | command) is executed immediately.
+	|          |                    |                        | The shifting operation will continue until 
+	|          |                    |                        | next code 4 command is executed (?).
+	|----------|--------------------|------------------------|-------------------------------------------
+	| 7        | 2                  | u8 FrameID             | (Only seen in palettes)
+	|          |                    | u8 TimePeriod          | Similar to code 7 command,
+	|          |                    |                        | but do right shifting (i.e. ABCDE->EABCD)
+	|----------|--------------------|------------------------|-------------------------------------------
+
+# Block Set Subfiles
+
+A "block" is 24x24 pixels unit that compose the map (and the frontground image). A block consist 9 tiles and a special field indicating what the block actually is (solid block, water, star block, etc. ). I call it "the essence" of the block.
+
+	struct SubfileType_BlockSet{
+
+		/* Header Part */
+		u16 CompressedDataLength;
+		u16 BlockCount;
+
+		/* Data Part */
+		LZ77{
+			struct{
+				struct ScreenData Scrs[3][3];
+			}Blocks[BlockCount];
+
+			u8 EssenceForEachBlock[BlockCount];
+		}
+	}
+
+The type `ScreenData` is the standard screen data in DS:
+
+	struct ScreenData{
+		u10 TileID;
+		b1 HorizontalFlip;
+		b1 VerticalFlip;
+		u4 PaletteID; //always 0 in "/rom/mapdata"(?). Set to 14 after loading
+	}
+
+
+## Loading Target
+
+Somewhere in WRAM, then the screen data will be loaded to VRAM 0x06000000
