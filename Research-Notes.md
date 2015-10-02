@@ -106,3 +106,79 @@ The color type Color15 used in the structure is the standard color type in DS:
 Main Screen Extended Palette slot 2, plane 14 (background)
 
 Main Screen Extended Palette slot 3, plane 14 (frontground)
+
+
+# Tile Set Subfiles
+
+A "tile" is a 8x8 pixels graphic unit. The graphic of background and frontground
+are made of tiles.
+
+A tile set subfile contains all tiles that background or frontground can uses,
+and describes the animation applied on tiles.
+
+	struct SubfileType_TileSet{
+
+		/* Header Part */
+		u16 CompressedDataLength; //can be 0. see below
+		u16 Unknown; // always 0
+		u16 TileCount; // often 0x400 but not always
+		u8 Compressed; 
+		u8 AnimationThreadCount;
+
+		/* Data Part */
+		LZ77{ 
+			/* This part is compressed only if Compressed=true
+			 * In the case without compression, the member
+			 * CompressedDataLength is 0
+			 */
+			struct TileData Tiles[TileCount];
+		}
+
+		#if(AnimationThreadCount==0) EOF here!
+
+		#else /* Animation Part */
+		u32 TotalFrameTilesLength; //in bytes. = 64*sum(EachFramTileCount)
+		struct{
+			u8 FrameCount;
+			u8 CommandTotalLength; //in bytes
+			struct TilesAnimationCommand_***{
+				u8 Code;
+				params...
+			}Commands[...];
+			u16 EachFrameTileCount[FrameCount];
+			u16 EachFrameDestinationTileID[FrameCount]?;
+		}AnimationThreads[AnimationThreadCount]
+		struct LZ77Partition{
+			 u16 CompressedPartitionLength; //0 means eof
+			 LZ77{
+				 ...
+			 }
+		}CompressedPartitions[...]; //Only 0761.bin has more than 1 partition
+		/* after uncompress all the partition and put them together,
+		   it will be in this structure:
+		   struct TileData FrameData[ThreadCount][FrameCount[i]][EachFrameTileCount[j]];
+		*/
+    
+	}
+
+The type TileData is the standard 8x8-8bpp-tile type in DS:
+
+	struct TileData{
+		u8[8][8] ColorIndexForEachPixel;
+	}
+
+
+
+## Loading Target
+
+VRAM 0x06030000 (background)
+
+VRAM 0x06020000 (frontground)
+
+## Animation
+
+In some scene, the game need to present animating images (waving water, spark, twinkling stars, etc.). An animation system is used to achieve these: both palette and tile set can have several threads, and each thread executes a sequence of commands that apply changing on the data, according to the time. A thread also contain some frames, each of which contain the data that can be used when applying changing.
+
+The animation timer seems in the rate of 60Hz, the same as DS screen frame rate. But sometimes the game can change the timer rate: an example is that in VS.DEDEDE of Spring Breeze, the audience speed up their animation when Dedede get hurted.
+
+Palette animation and tile set animation share the same command set. A command begins with a one-byte code with 0~2 bytes parameters followed. There are 8 kind of commands (determined by their code):
