@@ -1,3 +1,4 @@
+# About The Notes
 Most data structures are written in C-style structure, but without any byte alignment. That means there is NO padding between members, neither at the beginning nor the end of data, unless mentioned explicitly.
 
 All data is in little endian.
