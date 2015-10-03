@@ -20,7 +20,7 @@ a x-element array
 the data in the brackets is compressed using LZ77 (With code 0x10) algorithm.
 
 # Overall Structure
-In KSSU, most data related to maps is restored in one file "/rom/mapdata". 
+In KSSU, most data related to maps is restored in one file "/rom/map01/mapdata". 
 This file consists of three parts:
 
 
