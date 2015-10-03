@@ -184,49 +184,17 @@ The animation timer seems in the rate of 60Hz, the same as DS screen frame rate.
 
 Palette animation and tile set animation share the same command set. A command begins with a one-byte code with 0~2 bytes parameters followed. There are 8 kind of commands (determined by their code):
 
-	 Code       Param Length(bytes)  Parameters               Descriptions 
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 0        | 0                  | -                      | Jump to the begining of the sequence
-	|          |                    |                        | to perform the main loop.
-	|          |                    |                        | This is always the end of the sequence.
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 1        | 1                  | u8 Duration            | Wait for a certain duration before executing
-	|          |                    |                        | the next command.
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 2        | 1                  | u8 LoopTimes           | Mark as the begining of a sub loop.
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 3        | 0                  | -                      | The end of a sub loop. 
-	|          |                    |                        | Counting up the loop time and check if it 
-	|          |                    |                        | reach the requirment of the last code 2
-	|          |                    |                        | command. If so, reset the loop counter and
-	|          |                    |                        | execute the next command; otherwise jump 
-	|          |                    |                        | to the last code 2 command.
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 4        | 1                  | u8 FrameID             | Copy the specified frame to its destination.
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 5        | 2                  | u8 FrameID             | (Only seen in palettes)
-	|          |                    | u8 MixingDuration      | Mix the specified frame with its destination.
-	|          |                    |                        | Linear interpolation is performed during
-	|          |                    |                        | the mixing (?).
-	|          |                    |                        | This command will not perform a waiting.
-	|          |                    |                        | The moment the command executed, the mixing 
-	|          |                    |                        | begins and next command (usually a code 1 
-	|          |                    |                        | command) is executed immediately.
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 6        | 2                  | u8 FrameID             | (Only seen in palettes)
-	|          |                    | u8 TimePeriod          | Begin left shifting (i.e. ABCDE->BCDEA) periodictly
-	|          |                    |                        | on the destination data specified by the frame.
-	|          |                    |                        | This command will not perform a waiting.
-	|          |                    |                        | The moment the command executed, the shifting
-	|          |                    |                        | begins and next command (usually a code 1 
-	|          |                    |                        | command) is executed immediately.
-	|          |                    |                        | The shifting operation will continue until 
-	|          |                    |                        | next code 4 command is executed (?).
-	|----------|--------------------|------------------------|-------------------------------------------
-	| 7        | 2                  | u8 FrameID             | (Only seen in palettes)
-	|          |                    | u8 TimePeriod          | Similar to code 7 command,
-	|          |                    |                        | but do right shifting (i.e. ABCDE->EABCD)
-	|----------|--------------------|------------------------|-------------------------------------------
+|Code      | Param Length(bytes)| Parameters             | Descriptions 
+|----------|--------------------|------------------------|-------------------------------------------
+| 0        | 0                  | -                      | Jump to the begining of the sequence to perform the main loop. This is always the end of the sequence.
+| 1        | 1                  | u8 Duration            | Wait for a certain duration before executing the next command.
+| 2        | 1                  | u8 LoopTimes           | Mark as the begining of a sub loop.
+| 3        | 0                  | -                      | The end of a sub loop. Counting up the loop time and check if it reach the requirment of the last code 2 command. If so, reset the loop counter and execute the next command; otherwise jump to the last code 2 command.
+| 4        | 1                  | u8 FrameID             | Copy the specified frame to its destination.
+| 5        | 2                  | u8 FrameID,MixingDuration   | (Only seen in palettes) Mix the specified frame with its destination. Linear interpolation is performed during the mixing (?). This command will not perform a waiting. The moment the command executed, the mixing begins and next command (usually a code 1 command) is executed immediately.
+| 6        | 2                  | u8 FrameID,TimePeriod  | (Only seen in palettes) Begin left shifting (i.e. ABCDE->BCDEA) periodictly on the destination data specified by the frame. This command will not perform a waiting. The moment the command executed, the shifting begins and next command (usually a code 1 command) is executed immediately. The shifting operation will continue until next code 4 command is executed (?).
+| 7        | 2                  | u8 FrameID,TimePeriod  | (Only seen in palettes) Similar to code 7 command, but do right shifting (i.e. ABCDE->EABCD)
+
 
 # Block Set Subfiles
 
