@@ -319,7 +319,7 @@ That is, items with the same species must be with the same category.
 
 ## Scripts
 
-There are 6 kinds of scripts existing. Their structure in detail:
+There are 6 types of scripts existing (actually 7 types, but only 6 codes). Their structure in detail:
 
 	struct ScriptData_BlockChange{
 		u8 Code=1;
@@ -330,7 +330,7 @@ There are 6 kinds of scripts existing. Their structure in detail:
 		u8 ListSize;
 		u16 BlockIDList[ListSize];
 	}
-	struct ScriptData_CellBinding?{
+	struct ScriptData_CellBinding{
 		u8 Code=2;
 		u15 HostId;
 		b1 HostIsAItem;
@@ -363,11 +363,22 @@ There are 6 kinds of scripts existing. Their structure in detail:
 		b1 HostIsAItem;
 
 		/* Params */
-		s16 TimeDelay?;
-	#if TimeDelay>=0
+		s16 TimeDelay?; // Always >0, which differ from `SpecialTransport`'s
 		u8 Zero;
 		u8 Unknown;
-	#endif
+	}
+	struct ScriptData_SpecialTransport{
+		u8 Code=5; // Note that `SpecialTransport` share its code with `Timer`
+		u15 HostId;
+		b1 HostIsAItem;
+
+		/* Params */
+		s16 TransportType{
+		    GoalDoor=-1,
+		    SavingRoomDoor=-2,
+		    ArenaDoor=-3,
+		    HiddenDoor=-4,//which means not showing decoration stars
+		};
 	}
 	struct ScriptData_MetaKnightsGenerator{
 		u8 Code=6;
