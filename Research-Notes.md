@@ -357,23 +357,23 @@ There are 6 types of scripts existing (actually 7 types, but only 6 codes). Thei
 		/* Params */
 		u8 BoundItemID;
 	}
-	struct ScriptData_Timer?{
+	struct ScriptData_Misc{
 		u8 Code=5;
 		u15 HostId;
 		b1 HostIsAItem;
 
-		/* Params */
-		s16 TimeDelay?; // Always >0, which differ from `SpecialTransport`'s
+		/* Params */ //more detailes see below
+		s16 ParamA; // Always >=0, which differ from `SpecialTransport`'s
 		u8 Zero;
-		u8 Unknown;
+		u8 ParamB;
 	}
 	struct ScriptData_SpecialTransport{
-		u8 Code=5; // Note that `SpecialTransport` share its code with `Timer`
+		u8 Code=5; // Note that `SpecialTransport` share its code with `Misc`
 		u15 HostId;
 		b1 HostIsAItem;
 
 		/* Params */
-		s16 TransportType{
+		s16 ParamA=TransportType{
 		    GoalDoor=-1,
 		    SavingRoomDoor=-2,
 		    ArenaDoor=-3,
@@ -389,6 +389,21 @@ There are 6 types of scripts existing (actually 7 types, but only 6 codes). Thei
 		u8 ListSize;
 		u16 MetaKnightsIDList[ListSize];
 	}
+
+### Script Data - Misc
+Scripts with code=5 (except `ScriptData_SpecialTransport`) can be only attached to items. They have different meaning for different species of items.
+
+|Spec |ParamA |ParamB 
+|-----|-------|------
+|64|0|0,1,2,3
+|116|0|0
+|117|0|0
+|118|0,1,2,3,4,5,6,7,8|0
+|121|0|0
+|155|Time|0
+|170|1,2,3,4,5,6,7|0
+|171|0|0,1
+
 
 # Screen Data Subfiles
 
