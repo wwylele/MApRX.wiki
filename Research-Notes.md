@@ -52,7 +52,7 @@ Using the same palette doesn't mean using the same tile set, block set or screen
 Some rooms may have null value (0x0000) for some slots:
  - Rooms without background have null value for their three background related slots.
  - No room has null value for MapSlot.
- - No room has null value for frontground related slots, except for room #70, whose only non-null slot is its MapSlot!
+ - No room has null value for frontground related slots, except for room #70, which is the only non-null slot is its MapSlot!
 
 Pointers in part B correspond with subfiles in part C, with the same order.
 
@@ -313,7 +313,7 @@ That is, items with the same species must be with the same category.
     06 : Transport?
     10 : Meta Knights?
     11 : Goal games,...
-    12 : Bottoms,... 
+    12 : Buttons,... 
 
 
 
